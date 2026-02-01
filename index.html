@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>شهد 🤍</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Cairo", sans-serif;
+  text-align: center;
+  overflow: hidden;
+  background-color: #ffb6c1; /* لون وردي ثابت */
+}
+
+/* فيديو البداية */
+#videoBox {
+  margin-top: 20px;
+}
+video {
+  width: 70%;
+  border-radius: 20px;
+}
+
+/* سؤال تحبيني لو لا */
+#question {
+  font-size: 32px;
+  margin: 30px 0;
+  color: #5a0035;
+}
+
+/* الأزرار */
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 60px;
+}
+button {
+  font-size: 26px;
+  padding: 15px 40px;
+  border-radius: 40px;
+  border: none;
+  cursor: pointer;
+}
+#yes { background: #ff4f8b; color: white; }
+#no { background: #444; color: white; position: relative; transition: 0.3s; }
+
+/* الشعر */
+#poem {
+  display: none;
+  font-size: 26px;
+  color: #4a0028;
+  margin-top: 40px;
+  line-height: 1.8;
+}
+
+/* القلوب المتساقطة */
+.heart {
+  position: fixed;
+  bottom: -50px;
+  font-size: 24px;
+  animation: floatUp 4s linear forwards;
+}
+@keyframes floatUp {
+  to { transform: translateY(-110vh); opacity: 0; }
+}
+
+/* الصفحة الثانية مع نزول الشاشة */
+#final {
+  display: none;
+  position: fixed;
+  top: -100%;
+  width: 100%;
+  height: 100%;
+  background-color: #ffb6c1; /* نفس اللون للشاشة الثانية */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  transition: top 1.5s ease-out;
+}
+
+/* صورة القلب مع نبض */
+#heartImg {
+  width: 250px;
+  clip-path: circle(50% at 50% 50%);
+  animation: pulse 1.5s infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- شاشة البداية -->
+<div id="videoBox">
+  <video id="video" src="video.mp4" autoplay muted loop></video>
+</div>
+
+<div id="question">تحبيني لو لا؟</div>
+
+<div class="buttons">
+  <button id="yes">نعم</button>
+  <button id="no">لا</button>
+</div>
+
+<div id="poem"></div>
+
+<audio id="voice" src="voice.mp3"></audio>
+
+<!-- الشاشة الثانية -->
+<div id="final">
+  <img id="heartImg" src="heart.png">
+</div>
+
+<script>
+// الشعر
+const poemLines = [
+"شَهْدُ…",
+"يا فائضَ الحُسنِ الذي",
+"أربكَ المعاني",
+"وأتعبَ البلاغةَ",
+"حين حاولتُ أن أصفكِ",
+"",
+"أنا لا أقول أحبكِ",
+"لأن الحبَّ",
+"كلمةٌ قصيرة",
+"لا تسعُ هذا الخراب الجميل",
+"الذي صنعتِه في قلبي",
+"",
+"أنتِ بدايةُ الرجفة",
+"ونهايتُها",
+"أنتِ السؤالُ",
+"حين تعجزُ الإجابة",
+"والصمتُ",
+"حين يخونُ الكلام",
+"",
+"أحبكِ حُبًّا",
+"لو أُلقيَ على الجبالِ",
+"لانحنت",
+"",
+"شهدُ…",
+"أنا رجلٌ",
+"كلما ناداكِ",
+"نسيَ اسمه",
+"",
+"أعشقكِ",
+"عشقَ من لا يطلبُ نجاة",
+"ولا يفاوضُ على قلبه",
+"",
+"إن قالوا لي: ما الوطن؟",
+"قلتُ: شهد",
+"",
+"وإن غبتِ",
+"اختلَّ اتجاهُ الزمن",
+"وإن حضرتِ",
+"صار الكونُ",
+"أصغر من كفّيكِ 🤍"
+];
+
+// عناصر الصفحة
+const yes = document.getElementById("yes");
+const no = document.getElementById("no");
+const poem = document.getElementById("poem");
+const voice = document.getElementById("voice");
+const videoBox = document.getElementById("videoBox");
+
+let noStage = 0;
+
+// زر لا
+no.onclick = () => {
+  noStage++;
+  if (noStage === 1) document.getElementById("question").innerText = "ها؟";
+  else if (noStage === 2) document.getElementById("question").innerText = "غصبًا عليج تحبيني 🫦";
+
+  no.style.left = Math.random()*300 - 150 + "px";
+  no.style.top  = Math.random()*200 - 100 + "px";
+};
+
+// زر نعم
+yes.onclick = () => {
+  document.querySelector(".buttons").style.display = "none";
+  document.getElementById("question").style.display = "none";
+
+  videoBox.style.display = "none"; // الفيديو يختفي
+  poem.style.display = "block";
+  voice.play();
+
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < poemLines.length) {
+      poem.innerHTML += poemLines[i] + "<br>";
+      dropHeart();
+      i++;
+    } else {
+      clearInterval(interval);
+      setTimeout(showFinal, 2000);
+    }
+  }, 1500); // سرعة كل سطر
+};
+
+// القلوب المتساقطة
+function dropHeart() {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.innerText = "💗";
+  h.style.left = Math.random()*100 + "vw";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 4000);
+}
+
+// عرض الصفحة الثانية بعد الشعر
+function showFinal() {
+  const final = document.getElementById("final");
+  final.style.display = "flex";
+  setTimeout(() => { final.style.top = "0"; }, 100);
+  document.body.appendChild(final);
+}
+</script>
+
+</body>
+</html>
